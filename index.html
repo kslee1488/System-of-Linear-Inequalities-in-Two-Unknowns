@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linear Inequalities Explorer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; background: #3b82f6; cursor: pointer; margin-top: -8px; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 6px; cursor: pointer; background: #cbd5e1; border-radius: 3px; }
+        input[type=range]:focus { outline: none; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800 p-4 md:p-8 selection:bg-blue-200 relative">
+    
+    <!-- Name Modal -->
+    <div id="name-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-white p-8 rounded-3xl shadow-xl max-w-md w-full border border-slate-200 transform transition-all">
+            <h2 class="text-2xl font-bold text-slate-900 mb-2">Ready for the Quiz?</h2>
+            <p class="text-slate-600 mb-6">Enter your name to start tracking your score.</p>
+            <input type="text" id="name-input" placeholder="Your Name" class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-lg rounded-xl focus:ring-blue-500 focus:border-blue-500 block p-3 outline-none font-semibold mb-6" autocomplete="off">
+            <div class="flex gap-3 justify-end">
+                <button id="cancel-quiz-btn" class="px-5 py-2.5 rounded-xl font-semibold text-slate-600 hover:bg-slate-100 transition-colors">Cancel</button>
+                <button id="start-quiz-btn" class="px-5 py-2.5 rounded-xl font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-sm">Start Quiz</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto space-y-6">
+        
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Linear Inequalities</h1>
+                <p id="header-desc" class="text-slate-600 text-lg">Interactive Exploration & Quiz</p>
+            </div>
+            
+            <!-- Mode Toggle Tabs -->
+            <div class="flex gap-2 bg-slate-200 p-1.5 rounded-xl shadow-inner">
+                <button id="btn-mode-explore" class="px-4 py-2 bg-white text-slate-800 font-bold rounded-lg shadow-sm transition-all">Explore</button>
+                <button id="btn-mode-quiz1" class="px-4 py-2 text-slate-500 hover:text-slate-700 font-bold rounded-lg transition-all">Quiz 1</button>
+                <button id="btn-mode-quiz2" class="px-4 py-2 text-slate-500 hover:text-slate-700 font-bold rounded-lg transition-all">Quiz 2</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- Controls Panel (Left side) -->
+            <div class="lg:col-span-5 bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-200 flex flex-col gap-6 h-full">
+                
+                <!-- EXPLORE MODE PANEL -->
+                <div id="explore-controls" class="space-y-8 flex flex-col h-full">
+                    <div class="text-center p-6 bg-blue-50/50 rounded-2xl border border-blue-100 shadow-inner">
+                        <p class="text-sm font-medium text-blue-600 uppercase tracking-wider mb-2">Current Inequality</p>
+                        <span id="explore-equation-display" class="text-3xl font-mono font-bold text-slate-800"></span>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label for="a-slider" class="font-semibold text-slate-700">Value of <span class="font-mono italic text-blue-600">a</span></label>
+                                <span id="a-val" class="font-mono bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-bold text-sm min-w-[3rem] text-center">2</span>
+                            </div>
+                            <input type="range" id="a-slider" min="-10" max="10" step="0.5" value="2">
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label for="b-slider" class="font-semibold text-slate-700">Value of <span class="font-mono italic text-blue-600">b</span></label>
+                                <span id="b-val" class="font-mono bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-bold text-sm min-w-[3rem] text-center">3</span>
+                            </div>
+                            <input type="range" id="b-slider" min="-10" max="10" step="0.5" value="3">
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label for="c-slider" class="font-semibold text-slate-700">Value of <span class="font-mono italic text-blue-600">c</span></label>
+                                <span id="c-val" class="font-mono bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-bold text-sm min-w-[3rem] text-center">6</span>
+                            </div>
+                            <input type="range" id="c-slider" min="-20" max="20" step="1" value="6">
+                        </div>
+                        <div class="space-y-3 pt-2">
+                            <label for="op-select" class="font-semibold text-slate-700">Inequality Operator</label>
+                            <select id="op-select" class="w-full bg-slate-50 border border-slate-300 text-slate-900 text-lg rounded-xl focus:ring-blue-500 focus:border-blue-500 block p-3 outline-none cursor-pointer font-mono font-bold appearance-none">
+                                <option value="<" class="font-mono">&lt; (Less than)</option>
+                                <option value="<=" selected class="font-mono">≤ (Less than or equal to)</option>
+                                <option value=">" class="font-mono">&gt; (Greater than)</option>
+                                <option value=">=" class="font-mono">≥ (Greater than or equal to)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto bg-slate-50 p-5 rounded-2xl border border-slate-100 text-sm text-slate-600 leading-relaxed">
+                        <h3 class="font-bold text-slate-800 mb-2 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Explore Mode
+                        </h3>
+                        <p>Adjust variables to instantly see how the line and region react. <strong>Hover over the graph</strong> to test points!</p>
+                    </div>
+                </div>
+
+                <!-- QUIZ MODE PANEL -->
+                <div id="quiz-controls" class="space-y-5 hidden flex flex-col h-full">
+                    <!-- User & Score -->
+                    <div class="flex justify-between items-center bg-slate-50 border border-slate-200 p-4 rounded-2xl">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-indigo-600 text-white rounded-full flex items-center justify-center font-bold text-lg">
+                                <span id="q-avatar">A</span>
+                            </div>
+                            <span id="q-name" class="font-bold text-slate-800 text-lg">Player</span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-xs text-indigo-500 font-bold uppercase tracking-wider">Score</p>
+                            <p id="q-score" class="text-2xl font-black text-indigo-700 leading-none">0 / 0</p>
+                        </div>
+                    </div>
+
+                    <!-- Target Equation -->
+                    <div class="text-center p-6 bg-slate-800 rounded-2xl border border-slate-700 shadow-inner text-white">
+                        <p id="quiz-eq-title" class="text-sm font-medium text-slate-400 uppercase tracking-wider mb-3">Graph This Inequality</p>
+                        <div class="flex flex-col gap-3">
+                            <span id="quiz-equation-display-1" class="text-2xl md:text-3xl font-mono font-bold text-indigo-300"></span>
+                            <span id="quiz-equation-display-2" class="text-2xl md:text-3xl font-mono font-bold text-amber-400 hidden"></span>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Instructions -->
+                    <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100 text-sm text-slate-700 leading-relaxed">
+                        <ol class="list-decimal pl-4 space-y-1 font-medium">
+                            <li><strong class="text-indigo-600">Drag</strong> points to locate boundary line(s).</li>
+                            <li><strong class="text-indigo-600">Tap/Click</strong> an area on the graph to select the solution region.</li>
+                        </ol>
+                    </div>
+
+                    <!-- Line Type Toggles -->
+                    <div class="space-y-3">
+                        <div id="line-type-1-container" class="flex flex-col gap-1">
+                            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wider">Line 1 (Blue) Type</span>
+                            <div class="flex bg-slate-100 p-1 rounded-xl">
+                                <button id="btn-solid-1" class="flex-1 py-1.5 px-4 rounded-lg font-bold transition-colors bg-white shadow text-indigo-600">Solid (≤, ≥)</button>
+                                <button id="btn-dashed-1" class="flex-1 py-1.5 px-4 rounded-lg font-bold transition-colors text-slate-500 hover:text-slate-700">Dashed (<, >)</button>
+                            </div>
+                        </div>
+                        <div id="line-type-2-container" class="flex flex-col gap-1 hidden">
+                            <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Line 2 (Orange) Type</span>
+                            <div class="flex bg-slate-100 p-1 rounded-xl">
+                                <button id="btn-solid-2" class="flex-1 py-1.5 px-4 rounded-lg font-bold transition-colors bg-white shadow text-amber-600">Solid (≤, ≥)</button>
+                                <button id="btn-dashed-2" class="flex-1 py-1.5 px-4 rounded-lg font-bold transition-colors text-slate-500 hover:text-slate-700">Dashed (<, >)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Box -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-xl font-bold text-center border"></div>
+
+                    <!-- Submit Button -->
+                    <button id="submit-quiz-btn" class="mt-auto w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-lg rounded-2xl shadow-md transition-all active:scale-[0.98]">
+                        Check Answer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Canvas Container (Right side) -->
+            <div id="canvas-container" class="lg:col-span-7 bg-white p-2 rounded-3xl shadow-sm border border-slate-200 relative w-full h-[500px] lg:h-[700px] overflow-hidden flex items-center justify-center">
+                <canvas id="graphCanvas" class="w-full h-full rounded-2xl block touch-none"></canvas>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // DOM Elements
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('canvas-container');
+        
+        // Explore Elements
+        const aSlider = document.getElementById('a-slider');
+        const bSlider = document.getElementById('b-slider');
+        const cSlider = document.getElementById('c-slider');
+        const opSelect = document.getElementById('op-select');
+        const aVal = document.getElementById('a-val');
+        const bVal = document.getElementById('b-val');
+        const cVal = document.getElementById('c-val');
+        const exploreEquationDisplay = document.getElementById('explore-equation-display');
+        
+        // Tab Buttons
+        const btnModeExplore = document.getElementById('btn-mode-explore');
+        const btnModeQuiz1 = document.getElementById('btn-mode-quiz1');
+        const btnModeQuiz2 = document.getElementById('btn-mode-quiz2');
+        const headerDesc = document.getElementById('header-desc');
+        
+        // Mode Management
+        const exploreControls = document.getElementById('explore-controls');
+        const quizControls = document.getElementById('quiz-controls');
+        
+        // Modal Elements
+        const nameModal = document.getElementById('name-modal');
+        const nameInput = document.getElementById('name-input');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const cancelQuizBtn = document.getElementById('cancel-quiz-btn');
+        
+        // Quiz UI Elements
+        const qName = document.getElementById('q-name');
+        const qAvatar = document.getElementById('q-avatar');
+        const qScore = document.getElementById('q-score');
+        const quizEqTitle = document.getElementById('quiz-eq-title');
+        const quizEqDisplay1 = document.getElementById('quiz-equation-display-1');
+        const quizEqDisplay2 = document.getElementById('quiz-equation-display-2');
+        const lineType1Container = document.getElementById('line-type-1-container');
+        const lineType2Container = document.getElementById('line-type-2-container');
+        
+        const btnSolid1 = document.getElementById('btn-solid-1');
+        const btnDashed1 = document.getElementById('btn-dashed-1');
+        const btnSolid2 = document.getElementById('btn-solid-2');
+        const btnDashed2 = document.getElementById('btn-dashed-2');
+        
+        const submitQuizBtn = document.getElementById('submit-quiz-btn');
+        const quizFeedback = document.getElementById('quiz-feedback');
+
+        // Application State
+        let mode = 'explore'; // 'explore', 'quiz1', 'quiz2'
+        let pendingMode = null; // Used when waiting for name
+        let logicalWidth, logicalHeight;
+        const GRID_SIZE = 20; 
+        let pixelsPerUnit = 0;
+        let quizTimeout = null; // Guards against race conditions
+        
+        // Explore State
+        let hoverPoint = null; 
+
+        // Quiz State
+        let userName = '';
+        let quizState = 'playing'; // 'playing', 'correct', 'wrong'
+        
+        // Tracking scores independently so they aren't lost when switching modes
+        let scores = {
+            quiz1: { score: 0, attempts: 0 },
+            quiz2: { score: 0, attempts: 0 }
+        };
+        
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzhGtz6ZzuzQyGvF8gxMlTVS1ibcns8MmUPAbp5Gaq8KQfOQjKU3xBzIqou3c8GXNg/exec";
+        
+        function saveScoreToCloud() {
+            if (!userName || !mode.startsWith('quiz')) return;
+            
+            fetch(GAS_WEB_APP_URL, {
+                method: 'POST',
+                // Using text/plain avoids CORS preflight requests on standard web apps
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    name: userName,
+                    mode: mode,
+                    score: scores[mode].score,
+                    attempts: scores[mode].attempts
+                })
+            }).catch(err => console.error("Error saving score:", err));
+        }
+        
+        let currentQuizEq1 = null;
+        let currentQuizEq2 = null;
+        
+        // Line nodes
+        let line1P1 = {x: 4, y: 0};
+        let line1P2 = {x: 0, y: -4};
+        let line2P1 = {x: -4, y: 0};
+        let line2P2 = {x: 0, y: 4};
+        
+        let line1Dashed = false;
+        let line2Dashed = false;
+        let selectedTestPoint = null; 
+        
+        // Dragging State
+        let isDragging = false;
+        let draggedNode = null; 
+
+        // --- Core Setup & Geometry ---
+
+        function resizeCanvas() {
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            logicalWidth = rect.width - 16;
+            logicalHeight = rect.height - 16;
+            canvas.width = logicalWidth * dpr;
+            canvas.height = logicalHeight * dpr;
+            ctx.scale(dpr, dpr);
+            pixelsPerUnit = Math.min(logicalWidth, logicalHeight) / 24;
+            render();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function mathToPix(x, y) {
+            return { X: logicalWidth / 2 + x * pixelsPerUnit, Y: logicalHeight / 2 - y * pixelsPerUnit };
+        }
+
+        function pixToMath(X, Y) {
+            return { x: (X - logicalWidth / 2) / pixelsPerUnit, y: (logicalHeight / 2 - Y) / pixelsPerUnit };
+        }
+
+        function getEquationHTML(a, b, c, op) {
+            let parts = [];
+            if (a !== 0) {
+                if (a === 1) parts.push("x");
+                else if (a === -1) parts.push("-x");
+                else parts.push(`${a}x`);
+            }
+            if (b !== 0) {
+                if (b === 1) parts.push(parts.length > 0 ? "+ y" : "y");
+                else if (b === -1) parts.push(parts.length > 0 ? "- y" : "-y");
+                else if (b > 0) parts.push(parts.length > 0 ? `+ ${b}y` : `${b}y`);
+                else parts.push(parts.length > 0 ? `- ${Math.abs(b)}y` : `${b}y`);
+            }
+            if (a === 0 && b === 0) parts.push("0");
+            const opDisplay = op.replace('<=', '≤').replace('>=', '≥');
+            return `${parts.join(' ')} <span class="opacity-75 mx-1">${opDisplay}</span> ${c}`;
+        }
+
+        // --- Explore Mode Logic ---
+
+        function onExploreInputChange() {
+            if (mode !== 'explore') return;
+            aVal.textContent = aSlider.value;
+            bVal.textContent = bSlider.value;
+            cVal.textContent = cSlider.value;
+            const a = parseFloat(aSlider.value);
+            const b = parseFloat(bSlider.value);
+            const c = parseFloat(cSlider.value);
+            const op = opSelect.value;
+            exploreEquationDisplay.innerHTML = getEquationHTML(a, b, c, op);
+            render();
+        }
+
+        [aSlider, bSlider, cSlider, opSelect].forEach(el => el.addEventListener('input', onExploreInputChange));
+
+        // --- Quiz Generation ---
+
+        function generateRandomEq() {
+            let xInt = 0, yInt = 0;
+            while(xInt === 0) xInt = Math.floor(Math.random() * 17) - 8;
+            while(yInt === 0) yInt = Math.floor(Math.random() * 17) - 8;
+            let a = yInt, b = xInt, c = xInt * yInt;
+            
+            function gcd(x, y) { return y === 0 ? Math.abs(x) : gcd(y, x % y); }
+            let d = gcd(a, b); d = gcd(d, c);
+            a /= d; b /= d; c /= d;
+            
+            const ops = ['<', '<=', '>', '>='];
+            const op = ops[Math.floor(Math.random() * ops.length)];
+            return { a, b, c, op };
+        }
+
+        function generateQuiz() {
+            currentQuizEq1 = generateRandomEq();
+            quizEqDisplay1.innerHTML = getEquationHTML(currentQuizEq1.a, currentQuizEq1.b, currentQuizEq1.c, currentQuizEq1.op);
+            
+            if (mode === 'quiz2') {
+                // Generate eq2 ensuring it's not parallel to eq1
+                do {
+                    currentQuizEq2 = generateRandomEq();
+                } while (currentQuizEq1.a * currentQuizEq2.b - currentQuizEq1.b * currentQuizEq2.a === 0);
+                
+                quizEqDisplay2.innerHTML = getEquationHTML(currentQuizEq2.a, currentQuizEq2.b, currentQuizEq2.c, currentQuizEq2.op);
+                quizEqDisplay2.classList.remove('hidden');
+                lineType2Container.classList.remove('hidden');
+                quizEqTitle.textContent = "Graph This System";
+            } else {
+                quizEqDisplay2.classList.add('hidden');
+                lineType2Container.classList.add('hidden');
+                quizEqTitle.textContent = "Graph This Inequality";
+            }
+            
+            quizState = 'playing';
+            line1P1 = {x: 4, y: 0}; line1P2 = {x: 0, y: -4};
+            line2P1 = {x: -4, y: 0}; line2P2 = {x: 0, y: 4};
+            
+            setLineType(1, false);
+            setLineType(2, false);
+            selectedTestPoint = null;
+            
+            hideFeedback();
+            submitQuizBtn.textContent = "Check Answer";
+            submitQuizBtn.disabled = false;
+            submitQuizBtn.classList.remove('opacity-50', 'bg-slate-600', 'hover:bg-slate-700');
+            submitQuizBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-600');
+            
+            render();
+        }
+
+        function setLineType(lineNum, isDashed) {
+            const btnSolid = lineNum === 1 ? btnSolid1 : btnSolid2;
+            const btnDashed = lineNum === 1 ? btnDashed1 : btnDashed2;
+            const activeColor = lineNum === 1 ? 'text-indigo-600' : 'text-amber-600';
+            
+            if (lineNum === 1) line1Dashed = isDashed;
+            else line2Dashed = isDashed;
+            
+            if (isDashed) {
+                btnDashed.classList.replace('bg-transparent', 'bg-white');
+                btnDashed.classList.replace('text-slate-500', activeColor);
+                btnDashed.classList.add('shadow');
+                btnSolid.classList.replace('bg-white', 'bg-transparent');
+                btnSolid.classList.replace(activeColor, 'text-slate-500');
+                btnSolid.classList.remove('shadow');
+            } else {
+                btnSolid.classList.replace('bg-transparent', 'bg-white');
+                btnSolid.classList.replace('text-slate-500', activeColor);
+                btnSolid.classList.add('shadow');
+                btnDashed.classList.replace('bg-white', 'bg-transparent');
+                btnDashed.classList.replace(activeColor, 'text-slate-500');
+                btnDashed.classList.remove('shadow');
+            }
+            if(quizState === 'playing') render();
+        }
+
+        btnSolid1.addEventListener('click', () => { if(quizState==='playing') setLineType(1, false); });
+        btnDashed1.addEventListener('click', () => { if(quizState==='playing') setLineType(1, true); });
+        btnSolid2.addEventListener('click', () => { if(quizState==='playing') setLineType(2, false); });
+        btnDashed2.addEventListener('click', () => { if(quizState==='playing') setLineType(2, true); });
+
+        function showFeedback(msg, isSuccess) {
+            quizFeedback.textContent = msg;
+            quizFeedback.className = `p-4 rounded-xl font-bold text-center border text-sm ${isSuccess ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'}`;
+            quizFeedback.classList.remove('hidden');
+        }
+        function hideFeedback() { quizFeedback.classList.add('hidden'); }
+
+        // --- Math Helpers ---
+
+        function checkLineMatchesEq(pA, pB, eq) {
+            const val1 = eq.a * pA.x + eq.b * pA.y;
+            const val2 = eq.a * pB.x + eq.b * pB.y;
+            return Math.abs(val1 - eq.c) < 0.1 && Math.abs(val2 - eq.c) < 0.1;
+        }
+
+        function checkPointSatisfiesEq(pt, eq) {
+            const val = eq.a * pt.x + eq.b * pt.y;
+            if(eq.op === '<') return val < eq.c;
+            if(eq.op === '<=') return val <= eq.c;
+            if(eq.op === '>') return val > eq.c;
+            if(eq.op === '>=') return val >= eq.c;
+            return false;
+        }
+
+        // --- Submitting Quiz ---
+
+        submitQuizBtn.addEventListener('click', () => {
+            if (quizState === 'wrong') { generateQuiz(); return; }
+
+            // Validate Input
+            if(line1P1.x === line1P2.x && line1P1.y === line1P2.y) {
+                showFeedback("Line 1 points must be separated to form a valid line.", false); return;
+            }
+            if (mode === 'quiz2' && (line2P1.x === line2P2.x && line2P1.y === line2P2.y)) {
+                showFeedback("Line 2 points must be separated to form a valid line.", false); return;
+            }
+            if(!selectedTestPoint) {
+                showFeedback("Please click inside a region on the graph to select your answer.", false); return;
+            }
+
+            // Math Checks
+            const line1Correct = checkLineMatchesEq(line1P1, line1P2, currentQuizEq1);
+            const needsDashed1 = (currentQuizEq1.op === '<' || currentQuizEq1.op === '>');
+            const type1Correct = (line1Dashed === needsDashed1);
+            
+            let line2Correct = true, type2Correct = true;
+            if (mode === 'quiz2') {
+                line2Correct = checkLineMatchesEq(line2P1, line2P2, currentQuizEq2);
+                const needsDashed2 = (currentQuizEq2.op === '<' || currentQuizEq2.op === '>');
+                type2Correct = (line2Dashed === needsDashed2);
+            }
+
+            // Check if selected region satisfies the inequalities
+            const shade1Correct = checkPointSatisfiesEq(selectedTestPoint, currentQuizEq1);
+            let shade2Correct = true;
+            if (mode === 'quiz2') shade2Correct = checkPointSatisfiesEq(selectedTestPoint, currentQuizEq2);
+
+            scores[mode].attempts++;
+
+            if (!line1Correct || !type1Correct || !line2Correct || !type2Correct || !shade1Correct || !shade2Correct) {
+                quizState = 'wrong';
+                qScore.textContent = `${scores[mode].score} / ${scores[mode].attempts}`;
+                
+                let msgs = [];
+                if (!line1Correct) msgs.push("Line 1 boundary is wrong.");
+                else if (!type1Correct) msgs.push(needsDashed1 ? "Line 1 should be dashed." : "Line 1 should be solid.");
+                
+                if (mode === 'quiz2') {
+                    if (!line2Correct) msgs.push("Line 2 boundary is wrong.");
+                    else if (!type2Correct) msgs.push(needsDashed2 ? "Line 2 should be dashed." : "Line 2 should be solid.");
+                }
+                
+                if (msgs.length === 0) msgs.push("You shaded the incorrect region.");
+                
+                showFeedback("Incorrect. " + msgs.join(" ") + " Showing correct solution in green.", false);
+                submitQuizBtn.textContent = "Next Question";
+                submitQuizBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-600');
+                submitQuizBtn.classList.add('bg-slate-600', 'hover:bg-slate-700');
+                saveScoreToCloud();
+                render();
+                return;
+            }
+
+            // Success
+            quizState = 'correct';
+            scores[mode].score++;
+            qScore.textContent = `${scores[mode].score} / ${scores[mode].attempts}`;
+            showFeedback("Correct! Excellent job.", true);
+            submitQuizBtn.disabled = true;
+            submitQuizBtn.classList.add('opacity-50');
+            saveScoreToCloud();
+            render();
+
+            clearTimeout(quizTimeout);
+            quizTimeout = setTimeout(() => { 
+                if ((mode === 'quiz1' || mode === 'quiz2') && quizState === 'correct') {
+                    generateQuiz(); 
+                }
+            }, 3000);
+        });
+
+        // --- Mode Switching ---
+
+        function activateTab(btnStr) {
+            [btnModeExplore, btnModeQuiz1, btnModeQuiz2].forEach(btn => {
+                btn.classList.remove('bg-white', 'text-slate-800', 'shadow-sm', 'opacity-50', 'cursor-not-allowed');
+                btn.classList.add('text-slate-500', 'hover:text-slate-700');
+                btn.disabled = false;
+            });
+            const activeBtn = document.getElementById(btnStr);
+            activeBtn.classList.remove('text-slate-500', 'hover:text-slate-700');
+            activeBtn.classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+
+            if (btnStr === 'btn-mode-quiz1') {
+                btnModeQuiz2.disabled = true;
+                btnModeQuiz2.classList.remove('hover:text-slate-700');
+                btnModeQuiz2.classList.add('opacity-50', 'cursor-not-allowed');
+            } else if (btnStr === 'btn-mode-quiz2') {
+                btnModeQuiz1.disabled = true;
+                btnModeQuiz1.classList.remove('hover:text-slate-700');
+                btnModeQuiz1.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function requestModeChange(newMode) {
+            if (mode === newMode) return; // Prevent unnecessary resets
+            
+            // Prevent switching between quiz modes directly
+            if (mode.startsWith('quiz') && newMode.startsWith('quiz')) {
+                return;
+            }
+            
+            // Clear any active transitions/drags to safely switch
+            clearTimeout(quizTimeout);
+            isDragging = false;
+            draggedNode = null;
+            
+            if (newMode === 'explore') {
+                mode = 'explore';
+                activateTab('btn-mode-explore');
+                quizControls.classList.add('hidden');
+                exploreControls.classList.remove('hidden');
+                headerDesc.textContent = "Interactive Exploration";
+                canvas.style.cursor = 'crosshair';
+                onExploreInputChange();
+                render();
+            } else {
+                if (!userName) {
+                    pendingMode = newMode;
+                    nameModal.classList.remove('hidden');
+                    nameInput.focus();
+                } else {
+                    enterQuiz(newMode);
+                }
+            }
+        }
+
+        function enterQuiz(newMode) {
+            mode = newMode;
+            activateTab(newMode === 'quiz1' ? 'btn-mode-quiz1' : 'btn-mode-quiz2');
+            exploreControls.classList.add('hidden');
+            quizControls.classList.remove('hidden');
+            headerDesc.textContent = newMode === 'quiz1' ? "Quiz 1: Single Inequality" : "Quiz 2: Systems of Inequalities";
+            canvas.style.cursor = 'crosshair';
+            
+            // Restore appropriate score for this specific mode
+            qScore.textContent = `${scores[mode].score} / ${scores[mode].attempts}`;
+            generateQuiz();
+        }
+
+        btnModeExplore.addEventListener('click', () => requestModeChange('explore'));
+        btnModeQuiz1.addEventListener('click', () => requestModeChange('quiz1'));
+        btnModeQuiz2.addEventListener('click', () => requestModeChange('quiz2'));
+
+        cancelQuizBtn.addEventListener('click', () => {
+            nameModal.classList.add('hidden');
+            pendingMode = null;
+            requestModeChange('explore');
+        });
+
+        startQuizBtn.addEventListener('click', () => {
+            const name = nameInput.value.trim();
+            if(name) {
+                userName = name;
+                qName.textContent = userName;
+                qAvatar.textContent = userName.charAt(0).toUpperCase();
+                nameModal.classList.add('hidden');
+                if (pendingMode) enterQuiz(pendingMode);
+                pendingMode = null;
+            }
+        });
+        
+        // Enter key to start quiz
+        nameInput.addEventListener('keydown', (e) => {
+            if(e.key === 'Enter') startQuizBtn.click();
+        });
+
+        // --- Canvas Interactions (Mouse & Touch Native Support) ---
+
+        function getEventMathPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = logicalWidth / rect.width;
+            const scaleY = logicalHeight / rect.height;
+            let clientX = e.clientX;
+            let clientY = e.clientY;
+            if (e.touches && e.touches.length > 0) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            }
+            return pixToMath((clientX - rect.left) * scaleX, (clientY - rect.top) * scaleY);
+        }
+
+        function handlePointerDown(e) {
+            if (e.type === 'touchstart') e.preventDefault(); // Prevent scrolling on mobile while graphing
+            
+            const mathPos = getEventMathPos(e);
+
+            if (mode === 'quiz1' || mode === 'quiz2') {
+                if (quizState !== 'playing') return;
+
+                const nodes = [ { id: 'l1p1', p: line1P1 }, { id: 'l1p2', p: line1P2 } ];
+                if (mode === 'quiz2') {
+                    nodes.push({ id: 'l2p1', p: line2P1 }, { id: 'l2p2', p: line2P2 });
+                }
+                
+                let grabbed = false;
+                for (let n of nodes) {
+                    if (Math.hypot(mathPos.x - n.p.x, mathPos.y - n.p.y) < 1.0) {
+                        draggedNode = n.id;
+                        isDragging = true;
+                        grabbed = true;
+                        break;
+                    }
+                }
+                
+                if (!grabbed) {
+                    selectedTestPoint = { x: mathPos.x, y: mathPos.y };
+                    render();
+                }
+            }
+        }
+
+        function handlePointerMove(e) {
+            if (e.type === 'touchmove') e.preventDefault();
+            
+            const mathPos = getEventMathPos(e);
+
+            if (mode === 'quiz1' || mode === 'quiz2') {
+                if (quizState !== 'playing') { canvas.style.cursor = 'default'; return; }
+
+                if (isDragging && draggedNode) {
+                    const snapX = Math.round(mathPos.x), snapY = Math.round(mathPos.y);
+                    if (draggedNode === 'l1p1') { line1P1.x = snapX; line1P1.y = snapY; }
+                    if (draggedNode === 'l1p2') { line1P2.x = snapX; line1P2.y = snapY; }
+                    if (draggedNode === 'l2p1') { line2P1.x = snapX; line2P1.y = snapY; }
+                    if (draggedNode === 'l2p2') { line2P2.x = snapX; line2P2.y = snapY; }
+                    render();
+                } else {
+                    const nodes = [line1P1, line1P2];
+                    if (mode === 'quiz2') nodes.push(line2P1, line2P2);
+                    let hoverNode = nodes.some(n => Math.hypot(mathPos.x - n.x, mathPos.y - n.y) < 1.0);
+                    canvas.style.cursor = hoverNode ? 'grab' : 'crosshair';
+                }
+            } else if (mode === 'explore') {
+                hoverPoint = { x: Math.round(mathPos.x), y: Math.round(mathPos.y) };
+                render();
+            }
+        }
+
+        function handlePointerUp() {
+            isDragging = false; 
+            draggedNode = null;
+        }
+
+        // Bind standard and touch events
+        canvas.addEventListener('mousedown', handlePointerDown);
+        canvas.addEventListener('touchstart', handlePointerDown, {passive: false});
+        
+        canvas.addEventListener('mousemove', handlePointerMove);
+        canvas.addEventListener('touchmove', handlePointerMove, {passive: false});
+        
+        canvas.addEventListener('mouseup', handlePointerUp);
+        canvas.addEventListener('touchend', handlePointerUp);
+        
+        canvas.addEventListener('mouseleave', () => {
+            handlePointerUp();
+            if(mode === 'explore') { hoverPoint = null; render(); }
+        });
+
+        // --- Advanced Rendering Engine ---
+
+        function render() {
+            ctx.clearRect(0, 0, logicalWidth, logicalHeight);
+            drawGrid();
+
+            if (mode === 'explore') {
+                const a = parseFloat(aSlider.value), b = parseFloat(bSlider.value), c = parseFloat(cSlider.value), op = opSelect.value;
+                const eq = {a, b, c, op};
+                drawTrueHalfPlane(eq, 'rgba(59, 130, 246, 0.15)', '#2563eb');
+                if (hoverPoint) drawExploreTestPoint(a, b, c, op, hoverPoint.x, hoverPoint.y);
+
+            } else if (mode === 'quiz1' || mode === 'quiz2') {
+                
+                if (selectedTestPoint) {
+                    drawUserShading();
+                }
+
+                drawQuizLine(line1P1, line1P2, line1Dashed, '#4f46e5'); // Indigo
+                if (mode === 'quiz2') drawQuizLine(line2P1, line2P2, line2Dashed, '#d97706'); // Amber
+                
+                if (quizState === 'wrong') {
+                    drawCorrectAnswerOverlay();
+                } else if (quizState === 'playing' && selectedTestPoint) {
+                    // Draw little dot for chosen region
+                    const P = mathToPix(selectedTestPoint.x, selectedTestPoint.y);
+                    ctx.beginPath(); ctx.arc(P.X, P.Y, 4, 0, 2*Math.PI);
+                    ctx.fillStyle = mode === 'quiz2' ? '#8b5cf6' : '#4f46e5';
+                    ctx.fill();
+                }
+                
+                drawQuizNodes();
+            }
+        }
+
+        function drawGrid() {
+            ctx.lineWidth = 1; ctx.strokeStyle = '#f1f5f9';
+            for (let i = -GRID_SIZE; i <= GRID_SIZE; i++) {
+                if (i === 0) continue;
+                let p1 = mathToPix(i, -GRID_SIZE), p2 = mathToPix(i, GRID_SIZE);
+                ctx.beginPath(); ctx.moveTo(p1.X, p1.Y); ctx.lineTo(p2.X, p2.Y); ctx.stroke();
+                p1 = mathToPix(-GRID_SIZE, i); p2 = mathToPix(GRID_SIZE, i);
+                ctx.beginPath(); ctx.moveTo(p1.X, p1.Y); ctx.lineTo(p2.X, p2.Y); ctx.stroke();
+            }
+            ctx.lineWidth = 2; ctx.strokeStyle = '#94a3b8';
+            let ax1 = mathToPix(-GRID_SIZE, 0), ax2 = mathToPix(GRID_SIZE, 0);
+            ctx.beginPath(); ctx.moveTo(ax1.X, ax1.Y); ctx.lineTo(ax2.X, ax2.Y); ctx.stroke();
+            let ay1 = mathToPix(0, -GRID_SIZE), ay2 = mathToPix(0, GRID_SIZE);
+            ctx.beginPath(); ctx.moveTo(ay1.X, ay1.Y); ctx.lineTo(ay2.X, ay2.Y); ctx.stroke();
+            
+            ctx.fillStyle = '#64748b'; ctx.font = '12px ui-sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+            for (let i = -GRID_SIZE; i <= GRID_SIZE; i += 2) {
+                if (i === 0) continue;
+                let ptX = mathToPix(i, 0); ctx.fillText(i.toString(), ptX.X, ptX.Y + 6);
+                let ptY = mathToPix(0, i); ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+                ctx.fillText(i.toString(), ptY.X - 6, ptY.Y); ctx.textAlign = 'center'; 
+            }
+        }
+
+        // Polygon Builders
+        
+        function drawPolyPath(polyPoints) {
+            ctx.beginPath();
+            const p0 = mathToPix(polyPoints[0].x, polyPoints[0].y);
+            ctx.moveTo(p0.X, p0.Y);
+            for(let i=1; i<polyPoints.length; i++){
+                const p = mathToPix(polyPoints[i].x, polyPoints[i].y);
+                ctx.lineTo(p.X, p.Y);
+            }
+            ctx.closePath();
+        }
+
+        // Creates massive 4-point polygon representing the half-plane defined by line A->B towards testPoint
+        function getHalfPlanePoly(pA, pB, testPoint) {
+            if (pA.x === pB.x && pA.y === pB.y) return null;
+            
+            const dx = pB.x - pA.x; const dy = pB.y - pA.y;
+            const len = Math.hypot(dx, dy);
+            const dirX = dx / len; const dirY = dy / len;
+            const normX = -dirY; const normY = dirX; // Left normal
+            
+            const dot = (testPoint.x - pA.x) * normX + (testPoint.y - pA.y) * normY;
+            const sign = dot >= 0 ? 1 : -1;
+
+            const L = 200; 
+            const midX = (pA.x + pB.x)/2; const midY = (pA.y + pB.y)/2;
+            
+            const p1x = midX - L * dirX; const p1y = midY - L * dirY;
+            const p2x = midX + L * dirX; const p2y = midY + L * dirY;
+            const p3x = p2x + sign * L * normX; const p3y = p2y + sign * L * normY;
+            const p4x = p1x + sign * L * normX; const p4y = p1y + sign * L * normY;
+
+            return [{x: p1x, y: p1y}, {x: p2x, y: p2y}, {x: p3x, y: p3y}, {x: p4x, y: p4y}];
+        }
+
+        // Extracts mathematically correct half-plane for a target eq
+        function getTrueHalfPlanePoly(eq) {
+            if (eq.a === 0 && eq.b === 0) return null;
+            
+            const denom = eq.a*eq.a + eq.b*eq.b;
+            const closestX = (eq.a * eq.c) / denom; const closestY = (eq.b * eq.c) / denom;
+            const len = Math.sqrt(denom);
+            const dirX = -eq.b / len; const dirY = eq.a / len;
+            const normX = eq.a / len; const normY = eq.b / len; // Normal points towards increasing value
+
+            let sign = 1;
+            if (eq.op === '<' || eq.op === '<=') sign = -1;
+
+            const L = 200; 
+            const p1x = closestX - L * dirX; const p1y = closestY - L * dirY;
+            const p2x = closestX + L * dirX; const p2y = closestY + L * dirY;
+            const p3x = p2x + sign * L * normX; const p3y = p2y + sign * L * normY;
+            const p4x = p1x + sign * L * normX; const p4y = p1y + sign * L * normY;
+            
+            return [{x: p1x, y: p1y}, {x: p2x, y: p2y}, {x: p3x, y: p3y}, {x: p4x, y: p4y}];
+        }
+
+        // Shading Renderers
+
+        function drawTrueHalfPlane(eq, fillColor, lineColor) {
+            const poly = getTrueHalfPlanePoly(eq);
+            if (!poly) return;
+            drawPolyPath(poly);
+            ctx.fillStyle = fillColor; ctx.fill();
+            
+            // Draw Line
+            ctx.beginPath();
+            const p1 = mathToPix(poly[0].x, poly[0].y); const p2 = mathToPix(poly[1].x, poly[1].y);
+            ctx.moveTo(p1.X, p1.Y); ctx.lineTo(p2.X, p2.Y);
+            ctx.strokeStyle = lineColor; ctx.lineWidth = 3;
+            if (eq.op === '<' || eq.op === '>') ctx.setLineDash([8, 8]);
+            else ctx.setLineDash([]);
+            ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        function drawUserShading() {
+            const poly1 = getHalfPlanePoly(line1P1, line1P2, selectedTestPoint);
+            if (!poly1) return;
+
+            ctx.save();
+            drawPolyPath(poly1);
+            
+            if (mode === 'quiz1') {
+                ctx.fillStyle = 'rgba(79, 70, 229, 0.15)'; // Indigo 500
+                ctx.fill();
+            } else if (mode === 'quiz2') {
+                const poly2 = getHalfPlanePoly(line2P1, line2P2, selectedTestPoint);
+                if (poly2) {
+                    ctx.clip(); // Restrict further drawing to Region 1
+                    drawPolyPath(poly2);
+                    ctx.fillStyle = 'rgba(139, 92, 246, 0.25)'; // Violet 500 (intersection)
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawCorrectAnswerOverlay() {
+            const truePoly1 = getTrueHalfPlanePoly(currentQuizEq1);
+            if (!truePoly1) return;
+
+            ctx.save();
+            drawPolyPath(truePoly1);
+            
+            if (mode === 'quiz1') {
+                ctx.fillStyle = 'rgba(16, 185, 129, 0.2)'; // Emerald 500
+                ctx.fill();
+            } else if (mode === 'quiz2') {
+                const truePoly2 = getTrueHalfPlanePoly(currentQuizEq2);
+                if (truePoly2) {
+                    ctx.clip();
+                    drawPolyPath(truePoly2);
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.3)'; // Darker emerald intersection
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+
+            // Draw Correct Lines Over Top
+            drawTrueHalfPlane(currentQuizEq1, 'transparent', '#059669'); // Emerald 600
+            if (mode === 'quiz2') drawTrueHalfPlane(currentQuizEq2, 'transparent', '#059669');
+        }
+
+        function drawQuizLine(pA, pB, isDashed, color) {
+            if(pA.x === pB.x && pA.y === pB.y) return;
+            const dx = pB.x - pA.x; const dy = pB.y - pA.y;
+            const len = Math.hypot(dx, dy);
+            const dirX = dx / len; const dirY = dy / len;
+            const L = 200; 
+            const P1 = mathToPix(pA.x - L * dirX, pA.y - L * dirY);
+            const P2 = mathToPix(pB.x + L * dirX, pB.y + L * dirY);
+
+            ctx.beginPath(); ctx.moveTo(P1.X, P1.Y); ctx.lineTo(P2.X, P2.Y);
+            ctx.strokeStyle = color; ctx.lineWidth = 3;
+            if (isDashed) ctx.setLineDash([8, 8]); else ctx.setLineDash([]);
+            ctx.stroke(); ctx.setLineDash([]); 
+        }
+
+        function drawQuizNodes() {
+            const drawNode = (pMath, color) => {
+                const pPix = mathToPix(pMath.x, pMath.y);
+                ctx.beginPath(); ctx.arc(pPix.X, pPix.Y, 7, 0, 2*Math.PI);
+                ctx.fillStyle = color; ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+            };
+            
+            drawNode(line1P1, '#4f46e5'); drawNode(line1P2, '#4f46e5');
+            if (mode === 'quiz2') {
+                drawNode(line2P1, '#d97706'); drawNode(line2P2, '#d97706');
+            }
+        }
+
+        function drawExploreTestPoint(a, b, c, op, x, y) {
+            const P = mathToPix(x, y);
+            const val = a * x + b * y;
+            const eps = 1e-9;
+            let isTrue = false;
+            if (op === '<') isTrue = val < c - eps;
+            if (op === '<=') isTrue = val <= c + eps;
+            if (op === '>') isTrue = val > c + eps;
+            if (op === '>=') isTrue = val >= c - eps;
+
+            ctx.beginPath(); ctx.arc(P.X, P.Y, 6, 0, 2 * Math.PI);
+            ctx.fillStyle = isTrue ? '#22c55e' : '#ef4444';
+            ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+            
+            ctx.shadowColor = "rgba(0,0,0,0.15)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4;
+
+            const opChar = op.replace('<=', '≤').replace('>=', '≥');
+            const evaluation = `${a}(${x}) + ${b}(${y})`;
+            const valFormatted = Math.round(val * 100) / 100;
+            const text1 = `Test Point: (${x}, ${y})`;
+            const text2 = `${evaluation} = ${valFormatted}`;
+            const text3 = `${valFormatted} ${opChar} ${c}  ➔  ${isTrue ? 'TRUE' : 'FALSE'}`;
+
+            ctx.font = 'bold 13px ui-sans-serif';
+            const tooltipWidth = Math.max(ctx.measureText(text1).width, ctx.measureText(text2).width, ctx.measureText(text3).width) + 30;
+            const tooltipHeight = 70;
+
+            let boxX = P.X + 15; let boxY = P.Y - tooltipHeight / 2;
+            if (boxX + tooltipWidth > logicalWidth) boxX = P.X - tooltipWidth - 15;
+            if (boxY < 10) boxY = 10;
+            if (boxY + tooltipHeight > logicalHeight - 10) boxY = logicalHeight - tooltipHeight - 10;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+            ctx.beginPath(); ctx.roundRect(boxX, boxY, tooltipWidth, tooltipHeight, 8); ctx.fill();
+            
+            ctx.shadowColor = "transparent"; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#f8fafc';
+            ctx.font = 'bold 12px ui-sans-serif'; ctx.fillText(text1, boxX + 15, boxY + 12);
+            ctx.font = '12px ui-monospace, monospace'; ctx.fillStyle = '#94a3b8'; ctx.fillText(text2, boxX + 15, boxY + 30);
+            ctx.font = 'bold 13px ui-monospace, monospace'; ctx.fillStyle = isTrue ? '#4ade80' : '#f87171'; ctx.fillText(text3, boxX + 15, boxY + 46);
+        }
+
+        // Initialization
+        resizeCanvas();
+        requestModeChange('explore');
+    </script>
+</body>
+</html>
